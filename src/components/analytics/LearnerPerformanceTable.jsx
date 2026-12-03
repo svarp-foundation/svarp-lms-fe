@@ -249,10 +249,10 @@ export const LearnerPerformanceTable = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
           <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-            Learner Progress & Course Enrollments
+            Learner Directory & Progress
           </h3>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Overview of student accounts, active course enrollments, completion rates, and test grading
+            All student accounts, enrolled course counts, completion progress, and quiz accuracy
           </p>
         </div>
 

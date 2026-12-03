@@ -9,6 +9,7 @@ import {
   XCircle,
   Clock,
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   IndianRupee,
@@ -29,6 +30,9 @@ export const CourseLearnersModal = ({
   onClose,
   courseId,
   courseTitle = "",
+  isInstructor = false,
+  onBack = null,
+  backLabel = "Back",
   onSelectLearner,
 }) => {
   const [data, setData] = useState(null);
@@ -44,16 +48,20 @@ export const CourseLearnersModal = ({
     if (!courseId) return;
     setLoading(true);
     try {
-      const res = await api.get(`/admin/analytics/courses/${courseId}/learners`);
+      const endpoint = isInstructor
+        ? `/instructor/courses/${courseId}/learners`
+        : `/admin/analytics/courses/${courseId}/learners`;
+      const res = await api.get(endpoint);
       setData(res.data);
     } catch (err) {
       console.error("Failed to load course learners:", err);
-      // Fallback: try instructor endpoint if admin fails
-      try {
-        const res = await api.get(`/instructor/courses/${courseId}/learners`);
-        setData(res.data);
-      } catch (e) {
-        console.error("Instructor endpoint also failed:", e);
+      if (!isInstructor) {
+        try {
+          const res = await api.get(`/instructor/courses/${courseId}/learners`);
+          setData(res.data);
+        } catch (e) {
+          console.error("Instructor endpoint also failed:", e);
+        }
       }
     } finally {
       setLoading(false);
@@ -810,6 +818,18 @@ export const CourseLearnersModal = ({
       size="7xl"
     >
       <div className="space-y-5">
+        {onBack && (
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900 cursor-pointer"
+            >
+              <ArrowLeft size={14} />
+              <span>{backLabel}</span>
+            </button>
+          </div>
+        )}
         {/* Course Info & Summary KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">

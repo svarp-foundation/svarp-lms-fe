@@ -17,6 +17,7 @@ export const EngagementBreakdown = ({
   summary = {},
   engagement = {},
   loading = false,
+  section = "all", // "all" | "composition" | "highlights" | "revenue"
   onSelectCourse,
   onSelectLearner,
 }) => {
@@ -51,8 +52,14 @@ export const EngagementBreakdown = ({
   const {
     top_enrolled_courses = [],
     top_revenue_courses = [],
+    courses_needing_attention = [],
     top_active_learners = [],
   } = engagement;
+
+  const showComposition = section === "all" || section === "composition";
+  const showHighlights = section === "highlights";
+  const showAllLeaderboards = section === "all";
+  const showRevenueOnly = section === "revenue";
 
   const videoCnt = lesson_types_distribution.video || 0;
   const textCnt = lesson_types_distribution.text || 0;
@@ -69,6 +76,7 @@ export const EngagementBreakdown = ({
   return (
     <div className="space-y-5">
       {/* Upper Grid: Curriculum & Assessment Composition */}
+      {showComposition && (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Lesson Type Breakdown */}
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
@@ -217,8 +225,194 @@ export const EngagementBreakdown = ({
           </div>
         </div>
       </div>
+      )}
+
+      {/* Overview Highlights: Top Enrolled, Top Revenue, Courses Needing Attention */}
+      {showHighlights && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Top Enrolled Courses */}
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col">
+            <div className="flex justify-between items-center pb-2.5 mb-3 border-b border-slate-100">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <Users size={14} className="text-sky-600" />
+                Top Enrolled Courses
+              </h3>
+            </div>
+            <div className="space-y-2.5 flex-1">
+              {top_enrolled_courses.length > 0 ? (
+                top_enrolled_courses.map((c, i) => (
+                  <div
+                    key={c.id}
+                    onClick={() => onSelectCourse && onSelectCourse(c.id)}
+                    className={`p-2.5 rounded-lg border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors ${onSelectCourse ? "cursor-pointer" : ""}`}
+                    title="Click to inspect enrolled learners"
+                  >
+                    <div className="min-w-0 flex items-center gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 hover:text-emerald-700 truncate">{c.title}</p>
+                        <p className="text-[10px] text-slate-400 truncate">
+                          {c.completion_rate_pct || 0}% completion rate
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <span className="text-xs font-bold text-slate-900 block">
+                        {(c.enrollments_count || 0).toLocaleString()}
+                      </span>
+                      <span className="text-[10px] text-slate-400">learners</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 py-6 text-center">No course enrollment data.</p>
+              )}
+            </div>
+          </div>
+
+          {/* Top Revenue Courses */}
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col">
+            <div className="flex justify-between items-center pb-2.5 mb-3 border-b border-slate-100">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <TrendingUp size={14} className="text-emerald-600" />
+                Top Revenue Courses
+              </h3>
+            </div>
+            <div className="space-y-2.5 flex-1">
+              {top_revenue_courses.length > 0 ? (
+                top_revenue_courses.map((c, i) => (
+                  <div
+                    key={c.id}
+                    onClick={() => onSelectCourse && onSelectCourse(c.id)}
+                    className={`p-2.5 rounded-lg border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors ${onSelectCourse ? "cursor-pointer" : ""}`}
+                    title="Click to inspect enrolled learners"
+                  >
+                    <div className="min-w-0 flex items-center gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 hover:text-emerald-700 truncate">{c.title}</p>
+                        <p className="text-[10px] text-slate-400 truncate">
+                          {c.is_paid ? `Course ₹${c.price}` : "Free Course"}
+                          {c.is_certificate_paid && c.certificate_price > 0 ? ` • Cert ₹${c.certificate_price}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <span className="text-xs font-bold text-emerald-700 block">
+                        ₹{(c.revenue || 0).toLocaleString("en-IN")}
+                      </span>
+                      <span className="text-[10px] text-slate-400">total</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 py-6 text-center">No course revenue recorded.</p>
+              )}
+            </div>
+          </div>
+
+          {/* Courses Needing Attention */}
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col">
+            <div className="flex justify-between items-center pb-2.5 mb-3 border-b border-slate-100">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <AlertCircle size={14} className="text-amber-600" />
+                Lowest Completion Courses
+              </h3>
+            </div>
+            <div className="space-y-2.5 flex-1">
+              {courses_needing_attention.length > 0 ? (
+                courses_needing_attention.map((c, i) => (
+                  <div
+                    key={c.id}
+                    onClick={() => onSelectCourse && onSelectCourse(c.id)}
+                    className={`p-2.5 rounded-lg border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors ${onSelectCourse ? "cursor-pointer" : ""}`}
+                    title="Click to inspect learner drop-offs"
+                  >
+                    <div className="min-w-0 flex items-center gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 hover:text-amber-700 truncate">{c.title}</p>
+                        <p className="text-[10px] text-slate-400 truncate">
+                          {(c.enrollments_count || 0).toLocaleString()} enrolled
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <span className="text-xs font-bold text-amber-700 block">
+                        {c.completion_rate_pct || 0}%
+                      </span>
+                      <span className="text-[10px] text-slate-400">completed</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 py-6 text-center">No active published courses yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Revenue Tab: Top Revenue Courses with Course vs Certificate split */}
+      {showRevenueOnly && (
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col">
+          <div className="flex justify-between items-center pb-2.5 mb-3 border-b border-slate-100">
+            <div>
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <TrendingUp size={14} className="text-emerald-600" />
+                Top Revenue-Generating Courses
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Combined course enrollment sales and paid certificate revenue per course
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {top_revenue_courses.length > 0 ? (
+              top_revenue_courses.map((c, i) => (
+                <div
+                  key={c.id}
+                  onClick={() => onSelectCourse && onSelectCourse(c.id)}
+                  className={`p-3 rounded-lg border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors ${onSelectCourse ? "cursor-pointer" : ""}`}
+                >
+                  <div className="min-w-0 flex items-center gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900 truncate">{c.title}</p>
+                      <p className="text-[10px] text-slate-500 truncate">
+                        Course: ₹{(c.course_revenue || 0).toLocaleString("en-IN")} • Cert: ₹{(c.certificate_revenue || 0).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className="text-xs font-bold text-emerald-700 block">
+                      ₹{(c.revenue || 0).toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      {c.enrollments_count || 0} enrolled
+                    </span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-xs text-slate-400 py-6 text-center col-span-full">
+                No course revenue recorded in this period.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Lower Grid: Top Performers & Leaderboards */}
+      {showAllLeaderboards && (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Top Enrolled Courses */}
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col">
@@ -367,6 +561,7 @@ export const EngagementBreakdown = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };

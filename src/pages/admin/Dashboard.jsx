@@ -71,14 +71,14 @@ const AdminDashboard = () => {
                 value={stats?.total_enrollments ?? 0}
                 sub="Active course subscriptions"
                 icon={GraduationCap}
-                to="/admin/analytics"
+                to="/admin/analytics?tab=learners"
               />
               <StatCard
                 label="Total Revenue"
                 value={`₹${(stats?.total_revenue ?? 0).toLocaleString("en-IN")}`}
-                sub="Completed course sales"
+                sub="View revenue breakdown"
                 icon={IndianRupee}
-                to="/admin/payments"
+                to="/admin/analytics?tab=revenue"
                 valueColor="text-emerald-700"
               />
             </>

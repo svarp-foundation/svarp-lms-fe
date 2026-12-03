@@ -4,6 +4,7 @@ import api from "../../lib/api";
 import InstructorLayout from "../../components/InstructorLayout";
 import { useAuth } from "../../context/AuthContext";
 import { PageHeader, StatCard, StatusBadge, Button } from "../../components/common";
+import { CourseLearnersModal } from "../../components/analytics";
 import {
   BookOpen,
   Users,
@@ -21,6 +22,7 @@ const InstructorDashboard = () => {
   const [courses, setCourses] = useState([]);
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCourse, setSelectedCourse] = useState(null);
 
   useEffect(() => {
     fetchDashboardData();
@@ -191,7 +193,19 @@ const InstructorDashboard = () => {
                         {course.enrolled_count ?? course.student_count ?? course.students_count ?? 0} students enrolled
                       </p>
                     </div>
-                    <StatusBadge status={course.status || "draft"} />
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <StatusBadge status={course.status || "draft"} />
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="xs"
+                        icon={Users}
+                        onClick={() => setSelectedCourse(course)}
+                        title="View enrolled learners and quiz scores"
+                      >
+                        Learners
+                      </Button>
+                    </div>
                   </div>
                 ))
               ) : (
@@ -243,6 +257,14 @@ const InstructorDashboard = () => {
           </div>
         </div>
       </div>
+
+      <CourseLearnersModal
+        isOpen={!!selectedCourse}
+        onClose={() => setSelectedCourse(null)}
+        courseId={selectedCourse?.id}
+        courseTitle={selectedCourse?.title || ""}
+        isInstructor={true}
+      />
     </InstructorLayout>
   );
 };

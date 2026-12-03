@@ -61,7 +61,9 @@ export const CoursePerformanceTable = ({ courses = [], loading = false, onSelect
       "Type",
       "Price (INR)",
       "Enrollments",
-      "Revenue (INR)",
+      "Total Revenue (INR)",
+      "Course Revenue (INR)",
+      "Certificate Revenue (INR)",
       "Certificates Issued",
       "Completion Rate (%)",
       "Submissions",
@@ -77,6 +79,8 @@ export const CoursePerformanceTable = ({ courses = [], loading = false, onSelect
       c.price || 0,
       c.enrollments_count || 0,
       c.revenue || 0,
+      c.course_revenue || 0,
+      c.certificate_revenue || 0,
       c.certificates_count || 0,
       `${c.completion_rate_pct || 0}%`,
       c.submissions_count || 0,
@@ -115,6 +119,12 @@ export const CoursePerformanceTable = ({ courses = [], loading = false, onSelect
           </div>
           <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
             <span>{c.is_paid ? `₹${(c.price || 0).toLocaleString("en-IN")}` : "Free Course"}</span>
+            {c.is_certificate_paid && c.certificate_price > 0 && (
+              <>
+                <span>•</span>
+                <span>Cert: ₹{(c.certificate_price || 0).toLocaleString("en-IN")}</span>
+              </>
+            )}
             <span>•</span>
             <span>ID #{c.id}</span>
           </div>
@@ -148,8 +158,15 @@ export const CoursePerformanceTable = ({ courses = [], loading = false, onSelect
       key: "revenue",
       label: "Revenue",
       render: (c) => (
-        <div className="font-bold text-emerald-700 text-xs">
-          ₹{(c.revenue || 0).toLocaleString("en-IN")}
+        <div>
+          <div className="font-bold text-emerald-700 text-xs">
+            ₹{(c.revenue || 0).toLocaleString("en-IN")}
+          </div>
+          {(c.certificate_revenue || 0) > 0 && (
+            <div className="text-[10px] text-slate-400">
+              Course ₹{(c.course_revenue || 0).toLocaleString("en-IN")} • Cert ₹{(c.certificate_revenue || 0).toLocaleString("en-IN")}
+            </div>
+          )}
         </div>
       ),
     },

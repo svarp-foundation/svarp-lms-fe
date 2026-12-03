@@ -1,19 +1,45 @@
 import React, { useState } from "react";
 import { TrendingUp, IndianRupee, GraduationCap, Award, Users } from "lucide-react";
 
-export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
-  const [activeMetric, setActiveMetric] = useState("revenue");
+export const AnalyticsTrendChart = ({
+  trends = [],
+  loading = false,
+  metrics = ["revenue", "enrollments", "certificates", "new_learners"],
+  defaultMetric = "revenue",
+  title = "Growth & Activity Trends",
+  subtitle = "Longitudinal trend of financial and student engagement metrics",
+  rangeLabel = "All Time",
+}) => {
+  const [activeMetric, setActiveMetric] = useState(defaultMetric);
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
   const METRIC_CONFIG = {
     revenue: {
-      label: "Revenue Growth",
+      label: "Total Revenue",
       unit: "₹",
       format: (val) => `₹${Number(val || 0).toLocaleString("en-IN")}`,
       color: "#059669", // emerald-600
       fillGradient: ["#059669", "transparent"],
       icon: IndianRupee,
       getValue: (d) => d.revenue || 0,
+    },
+    course_revenue: {
+      label: "Course Sales",
+      unit: "₹",
+      format: (val) => `₹${Number(val || 0).toLocaleString("en-IN")}`,
+      color: "#0284c7", // sky-600
+      fillGradient: ["#0284c7", "transparent"],
+      icon: IndianRupee,
+      getValue: (d) => d.course_revenue || 0,
+    },
+    certificate_revenue: {
+      label: "Certificate Fees",
+      unit: "₹",
+      format: (val) => `₹${Number(val || 0).toLocaleString("en-IN")}`,
+      color: "#d97706", // amber-600
+      fillGradient: ["#d97706", "transparent"],
+      icon: Award,
+      getValue: (d) => d.certificate_revenue || 0,
     },
     enrollments: {
       label: "Course Enrollments",
@@ -44,7 +70,11 @@ export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
     },
   };
 
-  const currentCfg = METRIC_CONFIG[activeMetric] || METRIC_CONFIG.revenue;
+  const visibleEntries = Object.entries(METRIC_CONFIG).filter(([key]) =>
+    metrics.includes(key)
+  );
+  const resolvedMetric = metrics.includes(activeMetric) ? activeMetric : metrics[0] || "revenue";
+  const currentCfg = METRIC_CONFIG[resolvedMetric] || METRIC_CONFIG.revenue;
 
   if (loading) {
     return (
@@ -99,22 +129,22 @@ export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider whitespace-nowrap">
-              Growth & Activity Trends
+              {title}
             </h3>
             <span className="text-[11px] text-slate-400 font-medium whitespace-nowrap">
-              (Past 6 Months)
+              ({rangeLabel})
             </span>
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Longitudinal trend of financial and student engagement metrics
+            {subtitle}
           </p>
         </div>
 
         {/* Tab Switcher */}
         <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg overflow-x-auto">
-          {Object.entries(METRIC_CONFIG).map(([key, cfg]) => {
+          {visibleEntries.map(([key, cfg]) => {
             const Icon = cfg.icon;
-            const isActive = activeMetric === key;
+            const isActive = resolvedMetric === key;
             return (
               <button
                 key={key}
@@ -145,11 +175,11 @@ export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
           <span className="font-bold text-slate-900 mt-0.5 block">{currentCfg.format(totalVal)}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 font-medium uppercase block">Monthly Average</span>
-          <span className="font-bold text-slate-900 mt-0.5 block">{currentCfg.format(avgVal)}</span>
+          <span className="text-[10px] text-slate-400 font-medium uppercase block">Average per Period</span>
+          <span className="font-bold text-slate-900 mt-0.5 block">{currentCfg.format(Math.round(avgVal))}</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-400 font-medium uppercase block">Peak Month</span>
+          <span className="text-[10px] text-slate-400 font-medium uppercase block">Peak Period</span>
           <span className="font-bold text-emerald-700 mt-0.5 block">{currentCfg.format(maxVal)}</span>
         </div>
       </div>
@@ -162,7 +192,7 @@ export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
           preserveAspectRatio="none"
         >
           <defs>
-            <linearGradient id={`grad-${activeMetric}`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={`grad-${resolvedMetric}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={currentCfg.color} stopOpacity="0.25" />
               <stop offset="100%" stopColor={currentCfg.color} stopOpacity="0.0" />
             </linearGradient>
@@ -197,7 +227,7 @@ export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
           })}
 
           {/* Area under curve */}
-          <path d={areaD} fill={`url(#grad-${activeMetric})`} />
+          <path d={areaD} fill={`url(#grad-${resolvedMetric})`} />
 
           {/* Line curve */}
           <path
@@ -209,39 +239,45 @@ export const AnalyticsTrendChart = ({ trends = [], loading = false }) => {
           />
 
           {/* Data points */}
-          {points.map((pt, i) => (
-            <g
-              key={i}
-              className="cursor-pointer group"
-              onMouseEnter={() => setHoveredPoint(pt)}
-              onMouseLeave={() => setHoveredPoint(null)}
-            >
-              {/* Hit area */}
-              <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
-              {/* Outer ring */}
-              <circle
-                cx={pt.x}
-                cy={pt.y}
-                r={hoveredPoint?.month === pt.month ? "6" : "4"}
-                fill="#ffffff"
-                stroke={currentCfg.color}
-                strokeWidth={hoveredPoint?.month === pt.month ? "3" : "2"}
-                className="transition-all duration-150"
-              />
-              {/* X Axis label */}
-              <text
-                x={pt.x}
-                y={svgHeight - 10}
-                textAnchor="middle"
-                fill="#64748b"
-                fontSize="10"
-                fontWeight="600"
-                fontFamily="sans-serif"
+          {points.map((pt, i) => {
+            const labelStep = points.length > 14 ? Math.ceil(points.length / 7) : 1;
+            const showLabel = i % labelStep === 0 || i === points.length - 1;
+            return (
+              <g
+                key={i}
+                className="cursor-pointer group"
+                onMouseEnter={() => setHoveredPoint(pt)}
+                onMouseLeave={() => setHoveredPoint(null)}
               >
-                {pt.month}
-              </text>
-            </g>
-          ))}
+                {/* Hit area */}
+                <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
+                {/* Outer ring */}
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={hoveredPoint?.month === pt.month ? "6" : points.length > 14 ? "3" : "4"}
+                  fill="#ffffff"
+                  stroke={currentCfg.color}
+                  strokeWidth={hoveredPoint?.month === pt.month ? "3" : "2"}
+                  className="transition-all duration-150"
+                />
+                {/* X Axis label */}
+                {showLabel && (
+                  <text
+                    x={pt.x}
+                    y={svgHeight - 10}
+                    textAnchor="middle"
+                    fill="#64748b"
+                    fontSize="10"
+                    fontWeight="600"
+                    fontFamily="sans-serif"
+                  >
+                    {pt.month}
+                  </text>
+                )}
+              </g>
+            );
+          })}
         </svg>
 
         {/* Hover Tooltip Overlay */}

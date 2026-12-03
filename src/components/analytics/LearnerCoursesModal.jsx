@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import api from "../../lib/api";
 import { Modal, DataTable, SearchBar, FilterTabs, StatusBadge, Button, EmptyState } from "../common";
 import { useDebounce } from "../../hooks/useDebounce";
-import { Download, BookOpen, CheckCircle2, XCircle, Clock, AlertCircle, ArrowRight, Award, User, RefreshCw, FileText } from "lucide-react";
+import { Download, BookOpen, CheckCircle2, XCircle, Clock, AlertCircle, ArrowLeft, ArrowRight, Award, User, RefreshCw, FileText } from "lucide-react";
 import { TestBreakdownModal } from "./TestBreakdownModal";
 
 export const LearnerCoursesModal = ({
@@ -10,6 +10,8 @@ export const LearnerCoursesModal = ({
   onClose,
   userId,
   userName = "",
+  onBack = null,
+  backLabel = "Back",
   onSelectCourse,
 }) => {
   const [data, setData] = useState(null);
@@ -448,6 +450,18 @@ export const LearnerCoursesModal = ({
       size="5xl"
     >
       <div className="space-y-5">
+        {onBack && (
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900 cursor-pointer"
+            >
+              <ArrowLeft size={14} />
+              <span>{backLabel}</span>
+            </button>
+          </div>
+        )}
         {/* Learner Summary KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
