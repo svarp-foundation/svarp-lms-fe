@@ -1,0 +1,2 @@
+export { GeneratedCertificatesTable } from "./GeneratedCertificatesTable";
+

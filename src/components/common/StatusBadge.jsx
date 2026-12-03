@@ -39,6 +39,7 @@ export const StatusBadge = ({ status, customLabel, showDot = true, className = "
       break;
 
     case "rejected":
+    case "revoked":
     case "suspended":
     case "failed":
     case "inactive":
@@ -46,7 +47,16 @@ export const StatusBadge = ({ status, customLabel, showDot = true, className = "
     case "deleted":
       colorClasses = "text-rose-700 bg-rose-50/80 border-rose-200/60";
       dotColor = "bg-rose-500";
-      defaultLabel = normalized === "rejected" ? "Rejected" : normalized === "suspended" ? "Suspended" : normalized === "deleted" ? "Deleted" : "Inactive";
+      defaultLabel =
+        normalized === "rejected"
+          ? "Rejected"
+          : normalized === "revoked"
+          ? "Revoked"
+          : normalized === "suspended"
+          ? "Suspended"
+          : normalized === "deleted"
+          ? "Deleted"
+          : "Inactive";
       break;
 
     case "archived":

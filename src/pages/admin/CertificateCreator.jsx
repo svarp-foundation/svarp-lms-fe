@@ -6,13 +6,16 @@ import {
   Button,
   FormInput,
   ToggleSwitch,
+  FilterTabs,
 } from "../../components/common";
+import { GeneratedCertificatesTable } from "../../components/certificates";
 import {
   FileCheck,
   Download,
   ExternalLink,
   RefreshCw,
   AlertCircle,
+  ListChecks,
 } from "lucide-react";
 
 const PRESET_CERTIFICATIONS = [
@@ -24,6 +27,7 @@ const PRESET_CERTIFICATIONS = [
 ];
 
 const CertificateCreator = () => {
+  const [activeTab, setActiveTab] = useState("studio"); // "studio" | "generated"
   const [courseTitle, setCourseTitle] = useState(PRESET_CERTIFICATIONS[0]);
   const [studentName, setStudentName] = useState("Vikash Kumar");
   const [signatoryName, setSignatoryName] = useState("Mr. Vikash Kumar");
@@ -35,9 +39,44 @@ const CertificateCreator = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [existingCourses, setExistingCourses] = useState([]);
 
+  // Generated certificates list state
+  const [certificates, setCertificates] = useState([]);
+  const [certsLoading, setCertsLoading] = useState(true);
+  const [certsError, setCertsError] = useState(null);
+
   const activeBlobUrlRef = useRef(null);
 
-  // Fetch actual course titles for quick-selection convenience
+  const fetchGeneratedCertificates = useCallback(async () => {
+    setCertsLoading(true);
+    setCertsError(null);
+    try {
+      const res = await api.get("/admin/certificates");
+      setCertificates(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Failed to fetch generated certificates:", err);
+      setCertsError(
+        err.response?.data?.detail || "Failed to load generated certificates."
+      );
+    } finally {
+      setCertsLoading(false);
+    }
+  }, []);
+
+  const handleRevokeCertificate = async (certificateId, reason) => {
+    try {
+      await api.post(`/admin/certificates/${certificateId}/revoke`, null, {
+        params: { reason },
+      });
+      await fetchGeneratedCertificates();
+    } catch (err) {
+      console.error("Failed to revoke certificate:", err);
+      setCertsError(
+        err.response?.data?.detail || "Failed to revoke certificate."
+      );
+    }
+  };
+
+  // Fetch actual course titles and issued certificates on mount
   useEffect(() => {
     let isMounted = true;
     api
@@ -53,10 +92,11 @@ const CertificateCreator = () => {
       .catch(() => {
         // Fallback to presets silently
       });
+    fetchGeneratedCertificates();
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [fetchGeneratedCertificates]);
 
   const generateCertificate = useCallback(async () => {
     if (!courseTitle.trim()) {
@@ -125,36 +165,69 @@ const CertificateCreator = () => {
     window.open(previewUrl, "_blank");
   };
 
+  const tabOptions = [
+    {
+      id: "studio",
+      label: "Certificate Studio",
+      icon: FileCheck,
+    },
+    {
+      id: "generated",
+      label: "Generated Certificates",
+      icon: ListChecks,
+      count: certificates.length,
+    },
+  ];
+
   return (
     <AdminLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Certificate Studio"
-          subtitle="Generate, test, and preview sample certificates with custom course titles and verified accreditations"
-          action={
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                icon={Download}
-                disabled={!previewUrl || loading}
-                onClick={handleDownload}
-              >
-                Download PDF
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={ExternalLink}
-                disabled={!previewUrl || loading}
-                onClick={handleOpenNewTab}
-              >
-                Open in Tab
-              </Button>
-            </div>
+          title="Certificates"
+          subtitle="Preview sample certificate templates and inspect all certificates generated for learners"
+          actions={
+            activeTab === "studio" ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={Download}
+                  disabled={!previewUrl || loading}
+                  onClick={handleDownload}
+                >
+                  Download PDF
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={ExternalLink}
+                  disabled={!previewUrl || loading}
+                  onClick={handleOpenNewTab}
+                >
+                  Open in Tab
+                </Button>
+              </div>
+            ) : null
           }
         />
 
+        <div className="flex items-center justify-between">
+          <FilterTabs
+            tabs={tabOptions}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
+        </div>
+
+        {activeTab === "generated" ? (
+          <GeneratedCertificatesTable
+            certificates={certificates}
+            loading={certsLoading}
+            error={certsError}
+            onRefresh={fetchGeneratedCertificates}
+            onRevoke={handleRevokeCertificate}
+          />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Controls Column */}
           <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
@@ -297,6 +370,7 @@ const CertificateCreator = () => {
             </div>
           </div>
         </div>
+        )}
       </div>
     </AdminLayout>
   );
