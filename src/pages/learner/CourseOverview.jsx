@@ -510,7 +510,7 @@ const CourseOverview = () => {
               <div className="space-y-2.5">
                 {isEnrolled ? (
                   <div className="space-y-2.5">
-                    {progress === 100 ? (
+                    {(contentInfo?.certificate_code || contentInfo?.certificate_eligible) ? (
                       <>
                         {/* Certificate Unlock / Download Card */}
                         {(contentInfo?.certificate_locked_for_payment ||
@@ -578,17 +578,30 @@ const CourseOverview = () => {
                           className="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 py-2.5 rounded-xl font-bold transition shadow-xs flex items-center justify-center gap-2 text-xs"
                         >
                           <CheckCircle size={15} className="text-emerald-600" />
-                          <span>Review Completed Course</span>
+                          <span>{progress === 100 ? "Review Completed Course" : "Continue Learning"}</span>
                         </button>
                       </>
                     ) : (
-                      <button
-                        onClick={() => navigate(`/courses/${courseId}/learn`)}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 sm:py-3 rounded-xl font-bold transition shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm"
-                      >
-                        <CheckCircle size={16} />
-                        <span>Continue Learning</span>
-                      </button>
+                      <>
+                        {progress === 100 && contentInfo?.certificate_block_reason && (
+                          <div className="p-3.5 bg-amber-50/90 border border-amber-200 rounded-xl space-y-1 text-left shadow-xs">
+                            <div className="flex items-center gap-2">
+                              <Award size={16} className="text-amber-700 flex-shrink-0" />
+                              <h4 className="text-xs font-bold text-amber-950">Certificate Pending</h4>
+                            </div>
+                            <p className="text-[11px] text-amber-800/90">
+                              {contentInfo.certificate_block_reason}
+                            </p>
+                          </div>
+                        )}
+                        <button
+                          onClick={() => navigate(`/courses/${courseId}/learn`)}
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 sm:py-3 rounded-xl font-bold transition shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm"
+                        >
+                          <CheckCircle size={16} />
+                          <span>{progress === 100 ? "Review Course" : "Continue Learning"}</span>
+                        </button>
+                      </>
                     )}
                   </div>
                 ) : (

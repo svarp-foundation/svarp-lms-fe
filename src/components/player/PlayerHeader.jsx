@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Download, Layers, Lock } from "lucide-react";
+import { ArrowLeft, Clock, Download, Layers, Lock } from "lucide-react";
 import { Button } from "../common";
 
 export const PlayerHeader = ({
@@ -12,6 +12,8 @@ export const PlayerHeader = ({
   onDownloadCertificate,
   onClaimCertificate,
   onUnlockCertificate,
+  canAccessCertificate = false,
+  certificateBlockReason = null,
   isCertificateLocked = false,
   certificatePrice = 0,
   downloadingCertificate = false,
@@ -52,7 +54,7 @@ export const PlayerHeader = ({
 
       {/* Right: Certificate & Course Roadmap Toggle */}
       <div className="flex items-center gap-2 flex-shrink-0">
-        {progressPercentage >= 100 && (
+        {canAccessCertificate ? (
           isCertificateLocked ? (
             <Button
               type="button"
@@ -76,7 +78,16 @@ export const PlayerHeader = ({
               Download Certificate
             </Button>
           ) : null
-        )}
+        ) : progressPercentage >= 100 && certificateBlockReason ? (
+          <span
+            title={certificateBlockReason}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"
+          >
+            <Clock size={13} />
+            <span className="hidden md:inline">Pending Review</span>
+            <span className="md:hidden">Pending</span>
+          </span>
+        ) : null}
 
         {onToggleSidebar && (
           <Button

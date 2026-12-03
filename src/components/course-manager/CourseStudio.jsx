@@ -192,6 +192,10 @@ export const CourseStudio = ({
   // Course Form Submit
   const handleCourseSubmit = async (e) => {
     e.preventDefault();
+    if (courseForm.is_certificate_paid && (!courseForm.certificate_price || Number(courseForm.certificate_price) <= 0)) {
+      alert("Please enter a Certificate Fee greater than ₹0 when Paid Certificate is enabled.");
+      return;
+    }
     setSavingCourse(true);
     try {
       if (selectedCourse?.id) {

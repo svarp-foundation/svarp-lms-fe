@@ -219,9 +219,11 @@ const CoursePlayer = () => {
         {/* Top Header */}
         <PlayerHeader
           courseTitle={courseContent?.title || "Course"}
-          progressPercentage={progressPct}
+          progressPercentage={courseContent?.progress ?? progressPct}
           courseId={courseId}
-          isCertified={courseContent?.certificate_issued}
+          isCertified={!!courseContent?.certificate_code}
+          canAccessCertificate={Boolean(courseContent?.certificate_code || courseContent?.certificate_eligible)}
+          certificateBlockReason={courseContent?.certificate_block_reason}
           isCertificateLocked={courseContent?.certificate_locked_for_payment}
           certificatePrice={courseContent?.certificate_price}
           onUnlockCertificate={handleUnlockCertificate}
